@@ -1,0 +1,23 @@
+<!-- Navegación inferior para teléfonos (en tablet y escritorio se usa la del encabezado) -->
+<nav id="nav-movil" aria-label="Navegación principal" class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-[#0B0F19]/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 pb-[env(safe-area-inset-bottom)]">
+  <div class="grid grid-cols-6">
+    <a href="javascript:void(0)" onclick="navigateView('tablero')" data-nav-movil="tablero" class="nav-movil-item flex flex-col items-center justify-center gap-0.5 h-16 text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+      <span class="material-symbols-outlined text-[22px]">sports_soccer</span><span>Partidos</span>
+    </a>
+    <a href="javascript:void(0)" onclick="navigateView('posiciones')" data-nav-movil="posiciones" class="nav-movil-item flex flex-col items-center justify-center gap-0.5 h-16 text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+      <span class="material-symbols-outlined text-[22px]">leaderboard</span><span>Posiciones</span>
+    </a>
+    <a href="javascript:void(0)" onclick="navigateView('clubes')" data-nav-movil="clubes" class="nav-movil-item flex flex-col items-center justify-center gap-0.5 h-16 text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+      <span class="material-symbols-outlined text-[22px]">shield</span><span>Clubes</span>
+    </a>
+    <a href="javascript:void(0)" onclick="navigateView('uniformes')" data-nav-movil="uniformes" class="nav-movil-item flex flex-col items-center justify-center gap-0.5 h-16 text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+      <span class="material-symbols-outlined text-[22px]">checkroom</span><span>Uniformes</span>
+    </a>
+    <a href="javascript:void(0)" onclick="navigateView('estadios')" data-nav-movil="estadios" class="nav-movil-item flex flex-col items-center justify-center gap-0.5 h-16 text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+      <span class="material-symbols-outlined text-[22px]">stadium</span><span>Escenarios</span>
+    </a>
+    <a href="javascript:void(0)" onclick="navigateView('consola')" data-nav-movil="consola" class="nav-movil-item flex flex-col items-center justify-center gap-0.5 h-16 text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+      <span class="material-symbols-outlined text-[22px]">terminal</span><span>Consola</span>
+    </a>
+  </div>
+</nav>

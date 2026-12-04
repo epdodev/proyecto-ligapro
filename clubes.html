@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="utf-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
   <title>Portal de Clubes (Trámites) — SIGEC-LP LigaPro</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2" />
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
@@ -153,23 +153,23 @@
         </div>
 
         <!-- Navegación HORIZONTAL limpia, centrada y sin desbordamiento -->
-        <nav id="header-nav" class="flex-1 min-w-0 flex items-center justify-start lg:justify-center gap-0.5 lg:gap-1 overflow-x-auto no-scrollbar py-1 px-1">
-          <a href="javascript:void(0)" onclick="navigateView('tablero')" data-nav-id="tablero" class="shrink-0 flex items-center gap-1.5 px-2 lg:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all whitespace-nowrap text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60">
+        <nav id="header-nav" class="flex-1 min-w-0 hidden md:flex items-center justify-start lg:justify-center gap-0.5 lg:gap-1 overflow-x-auto no-scrollbar py-1 px-1">
+          <a href="javascript:void(0)" onclick="navigateView('tablero')" data-nav-id="tablero" class="shrink-0 flex items-center gap-1.5 px-2 lg:px-3 h-9 rounded-lg text-xs font-semibold transition-all whitespace-nowrap text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60">
           <span class="material-symbols-outlined text-base">sports_soccer</span>
           <span class="sr-only lg:not-sr-only">Partidos</span>
-        </a><a href="javascript:void(0)" onclick="navigateView('posiciones')" data-nav-id="posiciones" class="shrink-0 flex items-center gap-1.5 px-2 lg:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all whitespace-nowrap text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60">
+        </a><a href="javascript:void(0)" onclick="navigateView('posiciones')" data-nav-id="posiciones" class="shrink-0 flex items-center gap-1.5 px-2 lg:px-3 h-9 rounded-lg text-xs font-semibold transition-all whitespace-nowrap text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60">
           <span class="material-symbols-outlined text-base">leaderboard</span>
           <span class="sr-only lg:not-sr-only">Posiciones</span>
-        </a><a href="javascript:void(0)" onclick="navigateView('clubes')" data-nav-id="clubes" class="shrink-0 flex items-center gap-1.5 px-2 lg:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all whitespace-nowrap bg-indigo-600 text-white shadow-xs">
+        </a><a href="javascript:void(0)" onclick="navigateView('clubes')" data-nav-id="clubes" class="shrink-0 flex items-center gap-1.5 px-2 lg:px-3 h-9 rounded-lg text-xs font-semibold transition-all whitespace-nowrap bg-indigo-600 text-white shadow-xs">
           <span class="material-symbols-outlined text-base">shield</span>
           <span class="sr-only lg:not-sr-only">Clubes</span>
-        </a><a href="javascript:void(0)" onclick="navigateView('uniformes')" data-nav-id="uniformes" class="shrink-0 flex items-center gap-1.5 px-2 lg:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all whitespace-nowrap text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60">
+        </a><a href="javascript:void(0)" onclick="navigateView('uniformes')" data-nav-id="uniformes" class="shrink-0 flex items-center gap-1.5 px-2 lg:px-3 h-9 rounded-lg text-xs font-semibold transition-all whitespace-nowrap text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60">
           <span class="material-symbols-outlined text-base">checkroom</span>
           <span class="sr-only lg:not-sr-only">Uniformes</span>
-        </a><a href="javascript:void(0)" onclick="navigateView('estadios')" data-nav-id="estadios" class="shrink-0 flex items-center gap-1.5 px-2 lg:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all whitespace-nowrap text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60">
+        </a><a href="javascript:void(0)" onclick="navigateView('estadios')" data-nav-id="estadios" class="shrink-0 flex items-center gap-1.5 px-2 lg:px-3 h-9 rounded-lg text-xs font-semibold transition-all whitespace-nowrap text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60">
           <span class="material-symbols-outlined text-base">stadium</span>
           <span class="sr-only lg:not-sr-only">Escenarios</span>
-        </a><a href="javascript:void(0)" onclick="navigateView('consola')" data-nav-id="consola" class="shrink-0 flex items-center gap-1.5 px-2 lg:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all whitespace-nowrap text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60">
+        </a><a href="javascript:void(0)" onclick="navigateView('consola')" data-nav-id="consola" class="shrink-0 flex items-center gap-1.5 px-2 lg:px-3 h-9 rounded-lg text-xs font-semibold transition-all whitespace-nowrap text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60">
           <span class="material-symbols-outlined text-base">terminal</span>
           <span class="sr-only lg:not-sr-only">Consola</span>
         </a>
@@ -239,7 +239,7 @@
       </div>
 
       <!-- Resumen del club -->
-      <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-5 mb-4 flex flex-col md:flex-row md:items-center gap-5">
+      <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-5 mb-4 flex flex-col lg:flex-row lg:items-center gap-5">
         <div class="flex items-center gap-4 flex-1 min-w-0">
           <img src="assets/clubs/ldu-quito.png" alt="LDU Quito" class="w-14 h-14 object-contain shrink-0" />
           <div class="min-w-0">
@@ -252,7 +252,7 @@
             </div>
           </div>
         </div>
-        <div class="grid grid-cols-3 gap-3 md:w-[420px]">
+        <div class="grid grid-cols-3 gap-2 sm:gap-3 w-full lg:w-[420px] shrink-0">
           <div class="rounded-xl bg-slate-50 dark:bg-slate-800/50 px-4 py-3">
             <div class="text-xl font-bold text-slate-900 dark:text-white">2</div>
             <div class="text-xs text-slate-500 dark:text-slate-400">En revisión</div>
@@ -273,11 +273,11 @@
         <div class="lg:col-span-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827]">
           <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-4 border-b border-slate-100 dark:border-slate-800">
             <h2 class="text-base font-bold text-slate-900 dark:text-white">Solicitudes</h2>
-            <div class="inline-flex p-1 rounded-lg bg-slate-100 dark:bg-slate-800/60 text-xs font-semibold" role="tablist" aria-label="Filtrar solicitudes">
-              <button type="button" data-filtro-solicitud="todas" onclick="filtrarSolicitudes('todas')" class="filtro-solicitud px-2.5 py-1 rounded-md">Todas</button>
-              <button type="button" data-filtro-solicitud="revision" onclick="filtrarSolicitudes('revision')" class="filtro-solicitud px-2.5 py-1 rounded-md">En revisión</button>
-              <button type="button" data-filtro-solicitud="aprobada" onclick="filtrarSolicitudes('aprobada')" class="filtro-solicitud px-2.5 py-1 rounded-md">Aprobadas</button>
-              <button type="button" data-filtro-solicitud="observada" onclick="filtrarSolicitudes('observada')" class="filtro-solicitud px-2.5 py-1 rounded-md">Observadas</button>
+            <div class="inline-flex max-w-full overflow-x-auto no-scrollbar p-1 rounded-lg bg-slate-100 dark:bg-slate-800/60 text-xs font-semibold" role="tablist" aria-label="Filtrar solicitudes">
+              <button type="button" data-filtro-solicitud="todas" onclick="filtrarSolicitudes('todas')" class="filtro-solicitud shrink-0 whitespace-nowrap h-9 lg:h-8 px-2.5 rounded-md">Todas</button>
+              <button type="button" data-filtro-solicitud="revision" onclick="filtrarSolicitudes('revision')" class="filtro-solicitud shrink-0 whitespace-nowrap h-9 lg:h-8 px-2.5 rounded-md">En revisión</button>
+              <button type="button" data-filtro-solicitud="aprobada" onclick="filtrarSolicitudes('aprobada')" class="filtro-solicitud shrink-0 whitespace-nowrap h-9 lg:h-8 px-2.5 rounded-md">Aprobadas</button>
+              <button type="button" data-filtro-solicitud="observada" onclick="filtrarSolicitudes('observada')" class="filtro-solicitud shrink-0 whitespace-nowrap h-9 lg:h-8 px-2.5 rounded-md">Observadas</button>
             </div>
           </div>
           <ul class="divide-y divide-slate-100 dark:divide-slate-800">
@@ -299,7 +299,7 @@
               <div class="min-w-0">
                 <p class="font-semibold text-sm text-slate-900 dark:text-white">Apodo en camiseta oficial</p>
                 <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Falta declaración juramentada del seudónimo · Art. 55.8</p>
-                <button type="button" onclick="mostrarModalNuevoTramite()" class="mt-2 text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">Subsanar ahora</button>
+                <button type="button" onclick="mostrarModalNuevoTramite()" class="mt-1 -ml-2 inline-flex items-center h-9 px-2 rounded-lg text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-500/10">Subsanar ahora</button>
               </div>
               <span class="shrink-0 px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-400">Observada</span>
             </li>
@@ -342,6 +342,30 @@
         </div>
       </div>
     </section>
+
+    <!-- Navegación inferior para teléfonos (en tablet y escritorio se usa la del encabezado) -->
+    <nav id="nav-movil" aria-label="Navegación principal" class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-[#0B0F19]/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 pb-[env(safe-area-inset-bottom)]">
+      <div class="grid grid-cols-6">
+        <a href="javascript:void(0)" onclick="navigateView('tablero')" data-nav-movil="tablero" class="nav-movil-item flex flex-col items-center justify-center gap-0.5 h-16 text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+          <span class="material-symbols-outlined text-[22px]">sports_soccer</span><span>Partidos</span>
+        </a>
+        <a href="javascript:void(0)" onclick="navigateView('posiciones')" data-nav-movil="posiciones" class="nav-movil-item flex flex-col items-center justify-center gap-0.5 h-16 text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+          <span class="material-symbols-outlined text-[22px]">leaderboard</span><span>Posiciones</span>
+        </a>
+        <a href="javascript:void(0)" onclick="navigateView('clubes')" data-nav-movil="clubes" class="nav-movil-item flex flex-col items-center justify-center gap-0.5 h-16 text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+          <span class="material-symbols-outlined text-[22px]">shield</span><span>Clubes</span>
+        </a>
+        <a href="javascript:void(0)" onclick="navigateView('uniformes')" data-nav-movil="uniformes" class="nav-movil-item flex flex-col items-center justify-center gap-0.5 h-16 text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+          <span class="material-symbols-outlined text-[22px]">checkroom</span><span>Uniformes</span>
+        </a>
+        <a href="javascript:void(0)" onclick="navigateView('estadios')" data-nav-movil="estadios" class="nav-movil-item flex flex-col items-center justify-center gap-0.5 h-16 text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+          <span class="material-symbols-outlined text-[22px]">stadium</span><span>Escenarios</span>
+        </a>
+        <a href="javascript:void(0)" onclick="navigateView('consola')" data-nav-movil="consola" class="nav-movil-item flex flex-col items-center justify-center gap-0.5 h-16 text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+          <span class="material-symbols-outlined text-[22px]">terminal</span><span>Consola</span>
+        </a>
+      </div>
+    </nav>
 
   </main>
   <footer class="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0B0F19] text-slate-500 dark:text-slate-400 py-4 px-6 text-xs transition-colors">

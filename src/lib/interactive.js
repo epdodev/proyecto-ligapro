@@ -400,8 +400,8 @@ window.toggleAuthTab = function(tab) {
   const esSignup = tab === 'signup';
   if (loginSection) loginSection.classList.toggle('hidden', esSignup);
   if (signupSection) signupSection.classList.toggle('hidden', !esSignup);
-  if (tabBtnLogin) marcarSegmento(tabBtnLogin, !esSignup, 'auth-tab py-1.5 rounded-md');
-  if (tabBtnSignup) marcarSegmento(tabBtnSignup, esSignup, 'auth-tab py-1.5 rounded-md');
+  if (tabBtnLogin) marcarSegmento(tabBtnLogin, !esSignup, 'auth-tab h-9 rounded-md');
+  if (tabBtnSignup) marcarSegmento(tabBtnSignup, esSignup, 'auth-tab h-9 rounded-md');
 };
 
 // ==============================================================================
@@ -1012,9 +1012,9 @@ function abrirDialogo({ titulo, descripcion = '', cuerpoHtml = '', confirmarText
     : 'bg-indigo-600 hover:bg-indigo-700';
 
   document.body.insertAdjacentHTML('beforeend', `
-  <div id="dialogo-sigec" class="fixed inset-0 z-[55] bg-slate-900/60 flex items-end sm:items-center justify-center p-4">
+  <div id="dialogo-sigec" class="fixed inset-0 z-[70] bg-slate-900/60 flex items-end sm:items-center justify-center p-4">
     <form id="dialogo-sigec-form" novalidate role="dialog" aria-modal="true" aria-labelledby="dialogo-sigec-titulo"
-      class="w-full max-w-md rounded-2xl bg-white dark:bg-[#111827] text-slate-900 dark:text-white border border-slate-200 dark:border-slate-800 shadow-2xl p-6">
+      class="w-full max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-2xl bg-white dark:bg-[#111827] text-slate-900 dark:text-white border border-slate-200 dark:border-slate-800 shadow-2xl p-6">
       <h2 id="dialogo-sigec-titulo" class="text-lg font-bold">${escapeAttr(titulo)}</h2>
       ${descripcion ? `<p class="mt-1 text-sm text-slate-500 dark:text-slate-400">${escapeAttr(descripcion)}</p>` : ''}
       <div class="mt-5 space-y-4">${cuerpoHtml}</div>
@@ -1884,13 +1884,31 @@ function updateActiveViewInDOM(viewId) {
   }
 
   // Actualizar botones de navegación en el header (excluyendo el logo de la marca)
-  const navButtons = document.querySelectorAll('#header-nav [data-nav-id], nav [data-nav-id]');
+  // Las variantes de consola (alto contraste, tablet) resaltan «Consola»
+  const seccionActiva = viewId.startsWith('consola') ? 'consola' : viewId;
+
+  document.querySelectorAll('[data-nav-movil]').forEach((link) => {
+    const activo = link.getAttribute('data-nav-movil') === seccionActiva;
+    link.classList.toggle('text-indigo-600', activo);
+    link.classList.toggle('dark:text-indigo-400', activo);
+    link.classList.toggle('text-slate-500', !activo);
+    link.classList.toggle('dark:text-slate-400', !activo);
+    if (activo) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  });
+
+  const navButtons = document.querySelectorAll('#header-nav [data-nav-id]');
   navButtons.forEach((link) => {
     const navId = link.getAttribute('data-nav-id');
-    if (navId === viewId) {
-      link.className = "shrink-0 flex items-center gap-1.5 px-2 lg:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all whitespace-nowrap bg-indigo-600 text-white shadow-xs";
+    if (navId === seccionActiva) {
+      link.setAttribute('aria-current', 'page');
     } else {
-      link.className = "shrink-0 flex items-center gap-1.5 px-2 lg:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all whitespace-nowrap text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60";
+      link.removeAttribute('aria-current');
+    }
+    if (navId === seccionActiva) {
+      link.className = "shrink-0 flex items-center gap-1.5 px-2 lg:px-3 h-9 rounded-lg text-xs font-semibold transition-all whitespace-nowrap bg-indigo-600 text-white shadow-xs";
+    } else {
+      link.className = "shrink-0 flex items-center gap-1.5 px-2 lg:px-3 h-9 rounded-lg text-xs font-semibold transition-all whitespace-nowrap text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60";
     }
   });
 
@@ -2449,10 +2467,10 @@ window.cambiarDivision = function(div) {
   faseActivaActual = division === 'B' ? 'clasificacion' : 'inicial';
 
   document.querySelectorAll('[data-division="serie-a"]').forEach((tab) => {
-    marcarSegmento(tab, division === 'A', 'division-tab px-4 py-1.5 rounded-md');
+    marcarSegmento(tab, division === 'A', 'division-tab h-9 px-4 rounded-md');
   });
   document.querySelectorAll('[data-division="serie-b"]').forEach((tab) => {
-    marcarSegmento(tab, division === 'B', 'division-tab px-4 py-1.5 rounded-md');
+    marcarSegmento(tab, division === 'B', 'division-tab h-9 px-4 rounded-md');
   });
 
   renderizarFasesPosiciones(division, faseActivaActual);
@@ -2685,7 +2703,7 @@ function showToast(message, type = 'info', accion = null) {
   if (!pila) {
     pila = document.createElement('div');
     pila.id = 'toast-stack';
-    pila.className = 'fixed bottom-4 right-4 left-4 sm:left-auto z-[60] flex flex-col items-end gap-2 pointer-events-none';
+    pila.className = 'fixed bottom-20 md:bottom-4 right-4 left-4 sm:left-auto z-[60] pb-[env(safe-area-inset-bottom)] md:pb-0 flex flex-col items-end gap-2 pointer-events-none';
     document.body.appendChild(pila);
   }
 
@@ -2747,7 +2765,7 @@ function marcarSegmento(el, activo, base) {
 function actualizarBotonesFiltroPartidos() {
   ['todos', 'en_juego', 'finalizado', 'programado'].forEach((btnId) => {
     const el = document.getElementById(`btn-filtro-${btnId}`);
-    if (el) marcarSegmento(el, btnId === filtroPartidosActual, 'filtro-btn px-3 py-1.5 rounded-md');
+    if (el) marcarSegmento(el, btnId === filtroPartidosActual, 'filtro-btn shrink-0 whitespace-nowrap h-9 md:h-8 px-3 rounded-md');
   });
 }
 
@@ -2851,8 +2869,8 @@ window.renderizarPartidosTablero = function() {
       </div>
       <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex justify-end">
         ${esActivo
-          ? `<button type="button" onclick="navigateView('consola')" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">En consola · Abrir</button>`
-          : `<button type="button" onclick="seleccionarPartidoEnVivo('${escapeAttr(p.id)}', true)" class="text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400">Abrir consola →</button>`}
+          ? `<button type="button" onclick="navigateView('consola')" class="inline-flex items-center h-10 -my-2 -mr-3 px-3 rounded-lg text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-500/10">En consola · Abrir</button>`
+          : `<button type="button" onclick="seleccionarPartidoEnVivo('${escapeAttr(p.id)}', true)" class="inline-flex items-center h-10 -my-2 -mr-3 px-3 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-indigo-600 hover:bg-slate-50 dark:hover:text-indigo-400 dark:hover:bg-slate-800">Abrir consola →</button>`}
       </div>
     </div>`;
   }).join('');
@@ -2957,8 +2975,8 @@ function renderizarConsola() {
 
       const boton = (!anulado && !cerrada)
         ? `<button type="button" onclick="abrirAnularEvento('${escapeAttr(ev.uid)}')" aria-label="Anular evento: ${escapeAttr(describirEvento(ev))}"
-             class="shrink-0 inline-flex items-center gap-1 h-8 px-2.5 rounded-lg text-xs font-semibold ${ac ? 'border-2 border-[#fff] text-[#fff] hover:bg-[#fff] hover:text-[#000]' : 'text-slate-500 dark:text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10'}">
-             <span class="material-symbols-outlined text-base">undo</span>Anular</button>`
+             class="shrink-0 inline-flex items-center justify-center gap-1 h-9 min-w-9 px-2 sm:px-2.5 rounded-lg text-xs font-semibold ${ac ? 'border-2 border-[#fff] text-[#fff] hover:bg-[#fff] hover:text-[#000]' : 'text-slate-500 dark:text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10'}">
+             <span class="material-symbols-outlined text-base">undo</span><span class="hidden sm:inline">Anular</span></button>`
         : '';
 
       return `
@@ -2986,7 +3004,7 @@ store.subscribe(() => {
 
 window.filtrarSolicitudes = function(estado) {
   document.querySelectorAll('[data-filtro-solicitud]').forEach((btn) => {
-    marcarSegmento(btn, btn.getAttribute('data-filtro-solicitud') === estado, 'filtro-solicitud px-2.5 py-1 rounded-md');
+    marcarSegmento(btn, btn.getAttribute('data-filtro-solicitud') === estado, 'filtro-solicitud shrink-0 whitespace-nowrap h-9 lg:h-8 px-2.5 rounded-md');
   });
   document.querySelectorAll('[data-estado-solicitud]').forEach((item) => {
     item.classList.toggle('hidden', estado !== 'todas' && item.getAttribute('data-estado-solicitud') !== estado);

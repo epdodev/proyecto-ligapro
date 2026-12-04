@@ -191,3 +191,25 @@ html.dark #notifications-panel,
   border-color: #1E293B !important;
   box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.7) !important;
 }
+
+/* ==============================================================================
+   RESPONSIVE: navegación inferior en teléfonos y controles deslizables
+   ============================================================================== */
+
+/* Controles con scroll horizontal (filtros, fases) sin barra visible */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* En teléfonos la barra de navegación inferior (#nav-movil, 4rem) no debe tapar
+   el contenido ni el pie de página; se respeta la zona segura del iPhone. */
+@media (max-width: 767px) {
+  body {
+    /* 4rem de la barra + su borde superior + un pequeño respiro */
+    padding-bottom: calc(4.25rem + env(safe-area-inset-bottom));
+  }
+}

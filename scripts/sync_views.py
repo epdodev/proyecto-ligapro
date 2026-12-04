@@ -64,11 +64,15 @@ def indent(text, spaces):
 
 def main():
     partials = {}
+    # Las plantillas que empiezan con "_" son fragmentos compartidos, no vistas
     for view_id, _ in VIEWS:
         path = os.path.join(VIEWS_DIR, f'{view_id}.html')
         if not os.path.exists(path):
             sys.exit(f'ERROR: falta la plantilla {path}')
         partials[view_id] = read(path)
+
+    # Navegación inferior de teléfonos: se añade al final de <main> en todas las páginas
+    nav_movil = read(os.path.join(VIEWS_DIR, '_nav_movil.html'))
 
     # 1. index.html: todas las vistas, solo "tablero" visible al cargar
     blocks = []
@@ -79,6 +83,7 @@ def main():
             f'{indent(partials[view_id], 6)}\n'
             f'    </div>'
         )
+    blocks.append(indent(nav_movil, 4))
     index_path = os.path.join(ROOT, 'index.html')
     write(index_path, replace_main(read(index_path), '\n\n'.join(blocks), 'index.html'))
     print('OK index.html')
@@ -86,7 +91,8 @@ def main():
     # 2. Páginas sueltas: solo su vista, sin contenedor .sigec-view-container
     for view_id, filename in VIEWS:
         path = os.path.join(ROOT, filename)
-        write(path, replace_main(read(path), indent(partials[view_id], 4), filename))
+        contenido = indent(partials[view_id], 4) + '\n\n' + indent(nav_movil, 4)
+        write(path, replace_main(read(path), contenido, filename))
         print(f'OK {filename}')
 
 
