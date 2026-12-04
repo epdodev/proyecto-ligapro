@@ -694,6 +694,21 @@ window.loginFormSubmit = async function(event) {
   }
 };
 
+/** Tras registrarse: limpiar el formulario, ir a «Iniciar sesión» con el correo ya escrito. */
+function irALoginTrasRegistro(email, mensaje) {
+  const formRegistro = document.getElementById('signup-form');
+  if (formRegistro) formRegistro.reset();
+  store.setUserRole('PUBLICO', 'Invitado', '');
+  actualizarUIHeader();
+  window.navigateView('auth');
+  window.toggleAuthTab('login');
+  const loginEmail = document.getElementById('login-email');
+  if (loginEmail) loginEmail.value = email;
+  const loginPassword = document.getElementById('login-password');
+  if (loginPassword) loginPassword.focus();
+  showToast(mensaje, 'success');
+}
+
 window.signupFormSubmit = async function(event) {
   if (event) event.preventDefault();
   const nombreInput = document.getElementById('signup-nombre');
@@ -786,14 +801,11 @@ window.signupFormSubmit = async function(event) {
     // Si el proyecto exige confirmar el correo, signUp no devuelve sesión:
     // no se puede iniciar sesión todavía.
     if (!data.session) {
-      window.toggleAuthTab('login');
-      const loginEmail = document.getElementById('login-email');
-      if (loginEmail) loginEmail.value = email;
-      showToast('📧 Cuenta creada. Revisa tu correo y confirma tu cuenta antes de iniciar sesión.', 'success');
+      irALoginTrasRegistro(email, 'Cuenta creada. Revisa tu correo y confirma tu cuenta antes de iniciar sesión.');
       return;
     }
 
-    // 2. Guardar registro en la tabla user_roles en la base de datos
+    // 2. Guardar registro en la tabla user_roles (requiere la sesión recién creada)
     if (['DIR_COMP', 'COMISARIO', 'CLUB_ADMIN'].includes(rol)) {
       const { error: errRole } = await sb.from('user_roles').insert({
         user_id: newUser.id,
@@ -805,19 +817,14 @@ window.signupFormSubmit = async function(event) {
       }
     }
 
-    // 3. Activar sesión real en el store de la aplicación
-    store.setUserRole(rol, nombre, email, {
-      id: newUser.id,
-      cargo,
-      club,
-      cedula,
-      avatar: avatarUrl,
-      avatar_url: avatarUrl
-    });
-
-    actualizarUIHeader();
-    showToast(`✅ Cuenta creada y guardada exitosamente en la base de datos. ¡Bienvenido, ${nombre}!`, 'success');
-    window.navigateView('tablero');
+    // 3. No iniciar sesión automáticamente: cerrar la sesión que crea signUp
+    //    y llevar al usuario a la pantalla de inicio de sesión.
+    try {
+      await sb.auth.signOut();
+    } catch (eOut) {
+      console.warn('Aviso signOut tras registro:', eOut);
+    }
+    irALoginTrasRegistro(email, `Cuenta creada, ${nombre}. Ahora inicia sesión con tu correo y contraseña.`);
 
   } catch (ex) {
     showToast('Ocurrió un error inesperado al procesar el registro en la base de datos.', 'error');
