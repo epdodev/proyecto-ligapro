@@ -411,6 +411,7 @@ window.toggleAuthTab = function(tab) {
 // Capturar el hash ANTES de que Supabase lo procese y lo limpie de la URL.
 const URL_HASH_INICIAL = typeof window !== 'undefined' ? window.location.hash : '';
 const ES_ENLACE_RECUPERACION = /(^|[#&])type=recovery(&|$)/.test(URL_HASH_INICIAL);
+const ES_ENLACE_CONFIRMACION = /(^|[#&])type=signup(&|$)/.test(URL_HASH_INICIAL);
 const ERROR_ENLACE_AUTH = (() => {
   const m = URL_HASH_INICIAL.match(/(?:^|[#&])error_code=([^&]+)/);
   return m ? decodeURIComponent(m[1]) : null;
@@ -587,6 +588,78 @@ window.guardarNuevaPasswordSubmit = async function(event) {
   }
 };
 
+// ==============================================================================
+// CONFIRMACIÓN DE CUENTA POR CORREO (Supabase Auth: «Confirm email»)
+// ==============================================================================
+
+// Rol que recibe toda cuenta creada desde el formulario de registro
+const ROL_REGISTRO = 'DIR_COMP';
+
+/** Página a la que regresan los enlaces de los correos (debe estar en Redirect URLs de Supabase). */
+function urlRetornoAuth() {
+  return `${window.location.origin}${window.location.pathname}`;
+}
+
+function esLimiteDeCorreos(error) {
+  return error.status === 429 || /rate limit|security purposes/i.test(error.message || '');
+}
+
+/** Guarda el rol inicial en user_roles si el usuario aún no tiene uno. Requiere sesión activa. */
+async function registrarRolInicial(sb, userId) {
+  const { data: filas, error: errLectura } = await sb.from('user_roles').select('rol').eq('user_id', userId).limit(1);
+  if (errLectura) {
+    console.warn('Aviso user_roles select:', errLectura.message);
+    return;
+  }
+  if (filas && filas.length > 0) return;
+
+  const { error } = await sb.from('user_roles').insert({
+    user_id: userId,
+    rol: ROL_REGISTRO,
+    vigente_desde: new Date().toISOString().split('T')[0]
+  });
+  if (error) console.warn('Aviso user_roles insert:', error.message);
+}
+
+async function reenviarConfirmacion(email) {
+  const sb = getSupabase();
+  if (!sb || !sb.auth) {
+    showToast('Error: Servicio de autenticación no disponible.', 'error');
+    return;
+  }
+  try {
+    const { error } = await sb.auth.resend({
+      type: 'signup',
+      email,
+      options: { emailRedirectTo: urlRetornoAuth() }
+    });
+    if (error) {
+      showToast(esLimiteDeCorreos(error)
+        ? 'Se han solicitado demasiados correos. Espere unos minutos e intente de nuevo.'
+        : `No se pudo enviar el correo: ${error.message}`, 'error');
+      return;
+    }
+    showToast('Te enviamos otro correo de confirmación. Revisa también la carpeta de spam.', 'success');
+  } catch (ex) {
+    showToast('Error al conectar con el servicio de autenticación.', 'error');
+  }
+}
+
+/** El usuario abrió el enlace del correo: completar su registro y llevarlo a iniciar sesión. */
+async function completarConfirmacionCuenta(sb, user) {
+  try {
+    await registrarRolInicial(sb, user.id);
+  } catch (eRol) {
+    console.warn('Aviso rol tras confirmar cuenta:', eRol);
+  }
+  try {
+    await sb.auth.signOut({ scope: 'local' });
+  } catch (eOut) {
+    console.warn('Aviso signOut tras confirmar cuenta:', eOut);
+  }
+  irALoginTrasRegistro(user.email, '¡Cuenta confirmada! Ya puedes iniciar sesión con tu correo y contraseña.');
+}
+
 window.loginFormSubmit = async function(event) {
   if (event) event.preventDefault();
   const idInput = document.getElementById('login-email') || document.getElementById('id-federativo');
@@ -632,10 +705,17 @@ window.loginFormSubmit = async function(event) {
 
     if (error) {
       console.warn('Supabase Auth error:', error.message);
-      const msg = error.message === 'Invalid login credentials'
-        ? 'Credenciales incorrectas. Verifique su correo y contraseña.'
-        : `Error de autenticación: ${error.message}`;
-      showToast(msg, 'error');
+      if (error.code === 'email_not_confirmed' || error.message === 'Email not confirmed') {
+        showToast('Primero confirma tu cuenta con el enlace que te enviamos al correo.', 'warning', {
+          texto: 'Reenviar',
+          onClick: () => reenviarConfirmacion(email)
+        });
+      } else {
+        const msg = error.message === 'Invalid login credentials'
+          ? 'Credenciales incorrectas. Verifique su correo y contraseña.'
+          : `Error de autenticación: ${error.message}`;
+        showToast(msg, 'error');
+      }
       if (submitBtn) {
         submitBtn.disabled = false;
         submitBtn.innerHTML = origBtnContent;
@@ -726,7 +806,7 @@ window.signupFormSubmit = async function(event) {
   if (passInput) passInput.value = '';
   
   // Asignar rol por defecto para acceso total al sistema sin pedir cargo/rol/club al usuario
-  const rol = 'DIR_COMP';
+  const rol = ROL_REGISTRO;
   const club = 'LigaPro Ecuador';
   const cargo = 'Usuario Registrado';
 
@@ -765,6 +845,7 @@ window.signupFormSubmit = async function(event) {
       email,
       password,
       options: {
+        emailRedirectTo: urlRetornoAuth(),
         data: {
           nombre,
           full_name: nombre,
@@ -780,7 +861,9 @@ window.signupFormSubmit = async function(event) {
     });
 
     if (error) {
-      showToast(`Error al registrar usuario: ${error.message}`, 'error');
+      showToast(esLimiteDeCorreos(error)
+        ? 'Se han solicitado demasiados correos. Espere unos minutos e intente de nuevo.'
+        : `Error al registrar usuario: ${error.message}`, 'error');
       if (submitBtn) {
         submitBtn.disabled = false;
         submitBtn.innerHTML = origBtnContent;
@@ -799,23 +882,15 @@ window.signupFormSubmit = async function(event) {
     }
 
     // Si el proyecto exige confirmar el correo, signUp no devuelve sesión:
-    // no se puede iniciar sesión todavía.
+    // no se puede iniciar sesión todavía. El rol se guarda al abrir el enlace del correo.
+    // Mensaje neutro: Supabase tampoco avisa si el correo ya estaba registrado.
     if (!data.session) {
-      irALoginTrasRegistro(email, 'Cuenta creada. Revisa tu correo y confirma tu cuenta antes de iniciar sesión.');
+      irALoginTrasRegistro(email, 'Revisa tu correo y abre el enlace para confirmar tu cuenta. Si ya tenías una, inicia sesión.');
       return;
     }
 
     // 2. Guardar registro en la tabla user_roles (requiere la sesión recién creada)
-    if (['DIR_COMP', 'COMISARIO', 'CLUB_ADMIN'].includes(rol)) {
-      const { error: errRole } = await sb.from('user_roles').insert({
-        user_id: newUser.id,
-        rol: rol,
-        vigente_desde: new Date().toISOString().split('T')[0]
-      });
-      if (errRole) {
-        console.warn('Aviso user_roles insert:', errRole.message);
-      }
-    }
+    await registrarRolInicial(sb, newUser.id);
 
     // 3. No iniciar sesión automáticamente: cerrar la sesión que crea signUp
     //    y llevar al usuario a la pantalla de inicio de sesión.
@@ -3166,7 +3241,9 @@ function iniciarApp() {
   const sb = getSupabase();
   if (sb && sb.auth) {
     sb.auth.getSession().then(async ({ data: { session } }) => {
-      if (session && session.user) {
+      if (session && session.user && ES_ENLACE_CONFIRMACION) {
+        await completarConfirmacionCuenta(sb, session.user);
+      } else if (session && session.user) {
         const u = session.user;
         const meta = u.user_metadata || {};
         let userRole = meta.role || meta.rol || 'DIR_COMP';
@@ -3222,7 +3299,7 @@ function iniciarApp() {
 
   if (ERROR_ENLACE_AUTH) {
     const msg = ERROR_ENLACE_AUTH === 'otp_expired'
-      ? 'El enlace de recuperación expiró o ya fue utilizado. Solicita uno nuevo desde "¿Olvidó contraseña?".'
+      ? 'El enlace expiró o ya fue utilizado. Si era para confirmar tu cuenta, prueba a iniciar sesión; si era para la contraseña, solicita otro desde "¿Olvidó contraseña?".'
       : 'El enlace de autenticación no es válido. Solicita uno nuevo.';
     setTimeout(() => showToast(msg, 'error'), 300);
     try {
@@ -3245,7 +3322,9 @@ function iniciarApp() {
   };
   const archivoActual = window.location.pathname.split('/').pop();
   const esPaginaSuelta = document.querySelectorAll('.sigec-view-container').length === 0;
-  const initialView = params.get('view') || (esPaginaSuelta && vistaPorArchivo[archivoActual]) || 'tablero';
+  // Quien llega desde un enlace de confirmación (o uno vencido) va directo a iniciar sesión
+  const vistaPorEnlace = (ES_ENLACE_CONFIRMACION || ERROR_ENLACE_AUTH) ? 'auth' : null;
+  const initialView = vistaPorEnlace || params.get('view') || (esPaginaSuelta && vistaPorArchivo[archivoActual]) || 'tablero';
   const initialDiv = params.get('division') || (window.location.hash.toLowerCase().includes('serie-b') ? 'B' : null);
   if (initialDiv) {
     store.setDivision(initialDiv);
