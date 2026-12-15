@@ -2703,7 +2703,7 @@ function showToast(message, type = 'info', accion = null) {
   if (!pila) {
     pila = document.createElement('div');
     pila.id = 'toast-stack';
-    pila.className = 'fixed bottom-20 md:bottom-4 right-4 left-4 sm:left-auto z-[60] pb-[env(safe-area-inset-bottom)] md:pb-0 flex flex-col items-end gap-2 pointer-events-none';
+    pila.className = 'fixed bottom-20 md:bottom-4 left-4 right-4 sm:right-auto z-[60] pb-[env(safe-area-inset-bottom)] md:pb-0 flex flex-col items-start gap-2 pointer-events-none';
     document.body.appendChild(pila);
   }
 
